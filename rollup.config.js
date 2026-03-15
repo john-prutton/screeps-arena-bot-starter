@@ -1,7 +1,8 @@
 import typescript from "@rollup/plugin-typescript"
+import { defineConfig } from "rollup"
 
-export default {
-  input: "src/main.ts",
+const makeConfig = (input, output) => ({
+  input,
   external: [
     "game",
     "game/prototypes",
@@ -12,7 +13,7 @@ export default {
     "arena",
   ],
   output: {
-    file: "dist/main.mjs",
+    file: output,
     format: "es",
     paths: (id) => {
       if (id.startsWith("game") || id.startsWith("arena")) {
@@ -21,4 +22,12 @@ export default {
     },
   },
   plugins: [typescript({ tsconfig: "./tsconfig.json" })],
-}
+})
+
+const files = [
+  ["src/main.ts", "dist/main.mjs"],
+  ["src/bot.ts", "dist/bot/main.mjs"],
+]
+export default defineConfig(
+  files.map(([input, output]) => makeConfig(input, output)),
+)
